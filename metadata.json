@@ -1,0 +1,6 @@
+{
+  "name": "B BORNO",
+  "description": "West Bengal Bangla Calligraphy & Font Styling Studio — write bold Bengali calligraphy, explore diverse Bangla font styles, and export cultural posters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
