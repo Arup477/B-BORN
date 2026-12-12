@@ -1,0 +1,49 @@
+name: Build B BORNO APK & AAB
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare debug keystore
+        run: |
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              base64 -d debug.keystore.base64 > debug.keystore || true
+            fi
+            if [ ! -s debug.keystore ]; then
+              keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
+
+      - name: Build Debug APK and AAB
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug :app:bundleDebug
+
+      - name: Upload B BORNO APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: B-BORNO-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload B BORNO AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: B-BORNO-AAB
+          path: app/build/outputs/bundle/debug/app-debug.aab
